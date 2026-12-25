@@ -26,13 +26,13 @@ A new account starts at ₹0. To get demo money: **Update Profile** (add PAN and
 npm test
 ```
 
-Starts private copies of the app and runs 73 checks: broken access control, injection, CSRF, OTP replay,
+Starts private copies of the app and runs 82 checks: broken access control, injection, CSRF, OTP replay,
 race conditions, brute force, user enumeration and more.
 
 ## Security features
 
 - Passwords hashed with scrypt and checked against known breaches; email OTP on every login
-- Step-up OTP tied to the exact payment (new payee, ₹10,000+ in 24 hours, rapid payments, raising limits)
+- Step-up OTP tied to the exact payment (new payee or child wallet, ₹10,000+ in 24 hours, rapid payments, raising limits)
 - Aadhaar and PAN encrypted with AES-256-GCM; card numbers never stored
 - HttpOnly, SameSite=Strict sessions; 15-minute idle and 8-hour absolute timeout
 - Strict Content-Security-Policy with no inline scripts and no CDNs
@@ -50,6 +50,7 @@ race conditions, brute force, user enumeration and more.
 | `server/bank.js` | Accounts, payments, loans, cards, Kiddy Bank |
 | `server/schema.sql` | Database tables and rules |
 | `security/attack_test.py` | The attack suite |
+| `SECURITY-REVIEW.md` | Threat model, findings, fixes and open risks |
 
 ## Production
 

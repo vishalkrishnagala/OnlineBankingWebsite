@@ -220,10 +220,11 @@ bank.post('/transfers/external', async (req, res) => {
 });
 bank.post('/transfers/international', async (req, res) => {
   const b = req.body, name = match(b.name, NAME, 'Invalid recipient name.'), amount = money(b.amount);
+  const account = match(String(b.account ?? '').replace(/\s/g, '').toUpperCase(), /^[A-Z0-9]{6,34}$/, 'Enter a valid account number or IBAN.');
   const rate = Object.hasOwn(RATES, b.currency) ? RATES[b.currency] : fail('Invalid country.'); // the rate is ours, never the browser's
   const received = (amount / rate).toFixed(2);
-  await debit(req, { accountId: b.from, amount, type: 'Remittance', counterparty: lookupHash(`${b.currency}:${name.toLowerCase()}`),
-    description: `To ${name}, ${received} ${b.currency}` });
+  await debit(req, { accountId: b.from, amount, type: 'Remittance', counterparty: lookupHash(`${b.currency}:${account}`),
+    description: `To ${name} ${mask(account)}, ${received} ${b.currency}` });
   res.json({ received });
 });
 bank.post('/bills', async (req, res) => {
@@ -347,7 +348,13 @@ bank.post('/password', async (req, res) => {
     RETURNING password_hash, failed_logins`, [userId]);
   if (!u) fail('Too many wrong passwords. Try again in 15 minutes.', 429);
   if (!await checkPassword(String(req.body.old ?? '').slice(0, 128), u.password_hash)) {
-    if (u.failed_logins >= 5) await query("UPDATE users SET failed_logins=0, locked_until=now()+interval '15 minutes' WHERE id=$1", [userId]);
+    await tx(async q => {
+      await audit(q, req, userId, 'PASSWORD_CHECK_FAILED', 'change password');
+      if (u.failed_logins < 5) return;
+      await q("UPDATE users SET failed_logins=0, locked_until=now()+interval '15 minutes' WHERE id=$1", [userId]);
+      await audit(q, req, userId, 'ACCOUNT_LOCKED', '5 wrong old passwords');
+      await addAlert(q, userId, 'Password changes and login locked for 15 minutes after 5 wrong passwords. If this was not you, freeze your account.');
+    });
     fail('Old password is incorrect.');
   }
   await query('UPDATE users SET failed_logins=0 WHERE id=$1', [userId]);
@@ -416,7 +423,8 @@ bank.get('/kiddy/wallets', async (req, res) => res.json(await query(`SELECT w.wa
 bank.post('/kiddy/wallets', async (req, res) => {
   const b = req.body, amount = money(b.amount), limit = money(b.limit, 'monthly limit'), name = match(b.name, NAME, 'Invalid child name.');
   const email = emailOf(b.email), phone = match(b.phone, /^[6-9]\d{9}$/, 'Phone must be 10 digits.');
-  await debit(req, { accountId: b.from, amount, type: 'Kiddy Wallet', description: `Wallet for ${name}`,
+  // The child's inbox opens the wallet, so a new one is a payment to a new payee and needs an OTP.
+  await debit(req, { accountId: b.from, amount, type: 'Kiddy Wallet', counterparty: lookupHash(`kiddy:${email}`), description: `Wallet for ${name}`,
     then: async q => {
       const [w] = await q(`INSERT INTO kiddy_wallets(parent_user_id,child_name,child_email,child_phone,balance,monthly_limit)
         VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT (child_email) DO NOTHING RETURNING wallet_id`, [req.session.user_id, name, email, phone, amount, limit]);

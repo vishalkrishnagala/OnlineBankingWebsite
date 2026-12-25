@@ -236,6 +236,38 @@ def limit_suite(s):
     check("Rate limiter stops a flood of sign-in attempts", codes[:5] == [200] * 5 and codes[5:] == [429] * 3, codes)
 
 
+def review_suite(s):
+    """Gaps found by hand after every earlier check had passed. At least one check per gap failed before its fix."""
+    x = Client(s); x.signup("Rev Iew", "review@example.test"); x.fund(); acc = x.acc()
+
+    # Two people can share a name, so approval has to follow the account number.
+    pay = {"from": acc, "name": "John Smith", "account": "GB29NWBK60161331926819", "currency": "GBP", "amount": 100}
+    check("International transfer without an account number refused", x.api("transfers/international", {k: v for k, v in pay.items() if k != "account"})[0] == 400)
+    st, r = x.api("transfers/international", pay); time.sleep(0.05)
+    if st == 403: st, r = x.otp(x.email, {**pay, "otpId": r["stepUp"]}, "transfers/international")
+    check("Approved international payee needs no second OTP", st == 200 and x.api("transfers/international", {**pay, "account": "gb29 nwbk 6016 1331 9268 19"})[0] == 200, (st, r))
+    st, r = x.api("transfers/international", {**pay, "account": "GB94BARC10201530093459", "amount": 5000})
+    check("Same name with another account needs a new OTP", st == 403 and "new payee" in r["error"], (st, r))
+
+    # A child's wallet is a payment to another person, so a new one must be approved like any new payee.
+    w = {"from": acc, "name": "Not Achild", "email": "stranger@example.test", "phone": "9876543211", "amount": 9000, "limit": 9000}
+    before = x.balance()
+    st, r = x.api("kiddy/wallets", w); time.sleep(0.05)
+    check("New child wallet needs an OTP", st == 403 and "new payee" in r["error"], (st, r))
+    check("...and no money leaves before it", x.balance() == before and x.api("kiddy/wallets")[1] == [], x.balance())
+    check("Child wallet opens with the OTP", "stepUp" in r and x.otp(x.email, {**w, "otpId": r["stepUp"]}, "kiddy/wallets")[0] == 200)
+
+    # A stolen session must not be able to guess the password unnoticed.
+    guess = lambda: x.api("password", {"old": "wrong-password", "password": PASSWORD})[0]
+    events = lambda: [a["event"] for a in x.api("security")[1]["activity"]]
+    for _ in range(3): guess()
+    check("Wrong old passwords are logged", events().count("PASSWORD_CHECK_FAILED") == 3, events())
+    guess(); guess()
+    check("Fifth wrong old password locks, logs and alerts", guess() == 429 and "ACCOUNT_LOCKED" in events()
+          and any("locked" in a["message"] for a in x.api("alerts")[1]), events())
+    check("Audit log chain still verifies", x.api("security")[1]["intact"] is True)
+
+
 if __name__ == "__main__":
     start, servers = time.time(), []
     def run(suite, limit):
@@ -244,6 +276,6 @@ if __name__ == "__main__":
         except Exception as e: check(f"{suite.__name__} finished", False, repr(e))
         finally: s.stop()
     # Separate servers and databases, so the suites can run side by side.
-    with ThreadPoolExecutor(3) as pool: list(pool.map(run, (main_suite, login_suite, limit_suite), (1000, 1000, 5)))
+    with ThreadPoolExecutor(4) as pool: list(pool.map(run, (main_suite, login_suite, limit_suite, review_suite), (1000, 1000, 5, 1000)))
     print(f"\n{passed} passed, {len(failed)} failed in {time.time() - start:.0f}s")
     sys.exit(bool(failed))
