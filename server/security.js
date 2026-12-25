@@ -3,6 +3,8 @@ import { createCipheriv, createDecipheriv, createHash, createHmac, hkdfSync, ran
   randomUUID, scrypt as scryptCb, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { query, tx } from './db.js';
+import { passkeyChallenge, verifyPasskey } from './passkeys.js';
+import { copiedHashes, copyAudit } from './witness.js';
 
 export const PROD = process.env.NODE_ENV === 'production';
 const scrypt = promisify(scryptCb);
@@ -82,17 +84,21 @@ export async function audit(q, req, userId, event, detail = '') {
   await q('SELECT pg_advisory_xact_lock(hashtext($1))', [userId]);
   const [last] = await q('SELECT hash FROM audit_log WHERE user_id=$1 ORDER BY seq DESC LIMIT 1', [userId]);
   const row = { user_id: userId, event, detail, ip: req.ip, device: device(req), at: new Date().toISOString() };
+  const hash = auditHash(last?.hash ?? '', row);
   await q('INSERT INTO audit_log(user_id,event,detail,ip,device,at,hash) VALUES($1,$2,$3,$4,$5,$6,$7)',
-    [userId, event, detail, row.ip, row.device, row.at, auditHash(last?.hash ?? '', row)]);
+    [userId, event, detail, row.ip, row.device, row.at, hash]);
+  q.afterCommit(() => copyAudit({ ...row, hash }));
 }
 // shortcut: re-checks the user's whole chain on each view, add checkpoints if histories reach ~100k rows
 export async function auditIntact(userId) {
   let prev = '';
+  const missing = new Set(copiedHashes(userId)); // read first, so an entry added meanwhile is not reported
   for (const r of await query('SELECT * FROM audit_log WHERE user_id=$1 ORDER BY seq', [userId])) {
     if (r.hash !== auditHash(prev, r)) return false;
     prev = r.hash;
+    missing.delete(prev);
   }
-  return true;
+  return missing.size === 0; // the chain alone cannot show that its newest entries were deleted, the copy can
 }
 export const device = req => (req.get('user-agent') ?? 'unknown').slice(0, 200);
 export const addAlert = (q, userId, message) => q('INSERT INTO alerts(user_id,message) VALUES($1,$2)', [userId, message]);
@@ -100,6 +106,7 @@ export const addAlert = (q, userId, message) => q('INSERT INTO alerts(user_id,me
 /* ---------- sessions ---------- */
 const COOKIE = PROD ? '__Host-paylum' : 'paylum';
 const cookieOptions = { httpOnly: true, sameSite: 'strict', secure: PROD, path: '/' };
+const readCookie = (req, name) => req.headers.cookie?.split('; ').find(c => c.startsWith(`${name}=`))?.slice(name.length + 1);
 const sha256 = t => createHash('sha256').update(t).digest('hex');
 
 export async function startSession(q, req, res, { userId = null, walletId = null }) {
@@ -115,7 +122,7 @@ export async function endSession(req, res) {
 }
 /** 15 minutes idle, 8 hours in total. */
 export async function loadSession(req, _res, next) {
-  const token = req.headers.cookie?.split('; ').find(c => c.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1);
+  const token = readCookie(req, COOKIE);
   if (token) [req.session] = await query(
     `UPDATE sessions SET last_seen=now() WHERE id=$1 AND last_seen > now() - interval '15 minutes'
        AND created_at > now() - interval '8 hours' RETURNING *`, [sha256(token)]);
@@ -123,6 +130,21 @@ export async function loadSession(req, _res, next) {
 }
 export const requireUser = (req, _res, next) =>
   next(req.session?.user_id ? undefined : new HttpError(401, 'Session expired. Please login again.'));
+
+/* ---------- trusted devices: a browser that has completed a full login before ---------- */
+const DEVICE_COOKIE = `${COOKIE}-device`;
+export async function trustedDevice(req, userId = null) {
+  const token = readCookie(req, DEVICE_COOKIE);
+  return token && (await query('SELECT id, locked_until > now() AS locked FROM trusted_devices WHERE id=$1 AND user_id=$2', [sha256(token), userId]))[0];
+}
+export async function trustDevice(q, req, res, userId) {
+  const old = readCookie(req, DEVICE_COOKIE);
+  const known = old && (await q('SELECT 1 FROM trusted_devices WHERE id=$1', [sha256(old)])).length; // two customers can share a browser
+  const token = known ? old : randomBytes(32).toString('base64url');
+  await q(`INSERT INTO trusted_devices(id,user_id) VALUES($1,$2)
+    ON CONFLICT (id,user_id) DO UPDATE SET failed_logins=0, locked_until=NULL, last_used=now()`, [sha256(token), userId]);
+  res.cookie(DEVICE_COOKIE, token, { ...cookieOptions, maxAge: 180 * 24 * 60 * 60_000 });
+}
 
 /* ---------- one-time passwords ---------- */
 export const OTP_SECONDS = 120;
@@ -144,20 +166,26 @@ async function deliver(email, code) {
 const send = (email, code) => deliver(email, code).catch(e => console.error('OTP email failed:', e.message));
 
 /** `real: false` creates a challenge nobody can pass, so unknown addresses look the same as known ones. */
-export async function startOtp(purpose, email, payload, real = true) {
+export async function startOtp(req, purpose, email, payload, real = true) {
   await query("DELETE FROM otps WHERE created_at < now() - interval '1 hour'");
-  const [{ n }] = await query(
-    "SELECT count(*)::int n FROM otps WHERE email=$1 AND purpose=$2 AND created_at > now() - interval '15 minutes'",
-    [email, purpose]);
-  if (n >= 5) fail('Too many OTP requests. Please wait 15 minutes.', 429);
+  // Mostly counted per sender, so a stranger cannot use up a customer's requests.
+  const [n] = await query(`SELECT count(*)::int AS total, count(*) FILTER (WHERE ip=$3)::int AS mine
+    FROM otps WHERE email=$1 AND purpose=$2 AND created_at > now() - interval '15 minutes'`, [email, purpose, req.ip]);
+  if (n.mine >= (purpose === 'stepup' ? 15 : 5) || n.total >= 20) fail('Too many OTP requests. Please wait 15 minutes.', 429);
   const id = randomUUID(), code = newCode();
-  await query(`INSERT INTO otps(id,purpose,email,code_hash,payload,deliver,expires_at)
-    VALUES($1,$2,$3,$4,$5,$6,now() + $7 * interval '1 second')`,
-    [id, purpose, email, codeHash(id, code), JSON.stringify(payload), real, OTP_SECONDS]);
+  await query(`INSERT INTO otps(id,purpose,email,code_hash,payload,deliver,expires_at,ip)
+    VALUES($1,$2,$3,$4,$5,$6,now() + $7 * interval '1 second',$8)`,
+    [id, purpose, email, codeHash(id, code), JSON.stringify(payload), real, OTP_SECONDS, req.ip]);
   if (real) send(email, code);
   return id;
 }
-const uuid = v => (typeof v === 'string' && /^[0-9a-f-]{36}$/.test(v) ? v : fail('Invalid request.'));
+/** Ask a known customer for proof: their passkey if they have one, otherwise an emailed OTP. Never a choice, or a phisher would pick the OTP. */
+export async function startProof(req, purpose, { id, email }, payload) {
+  const passkey = await passkeyChallenge(id);
+  const otpId = await startOtp(req, purpose, email, { ...payload, userId: id, challenge: passkey?.challenge }, !passkey);
+  return { otpId, passkey };
+}
+export const uuid = v => (typeof v === 'string' && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(v) ? v : fail('Invalid request.'));
 
 export async function resendOtp(id) {
   const code = newCode();
@@ -167,13 +195,25 @@ export async function resendOtp(id) {
   if (!o) fail('Too many OTP requests. Please start again.', 429);
   if (o.deliver) send(o.email, code);
 }
+const PROOF = { login: 'login', stepup: 'approval', reset: 'password reset', kid: 'child login' };
+const logWrongOtp = (req, { purpose, payload }) => tx(async q => {
+  await audit(q, req, payload.userId, 'OTP_FAILED', PROOF[purpose]);
+  const [{ n }] = await q(`SELECT count(*)::int n FROM audit_log WHERE user_id=$1 AND event='OTP_FAILED' AND at > now() - interval '15 minutes'`, [payload.userId]);
+  if (n % 3 === 0) await addAlert(q, payload.userId, `${n} wrong OTPs in 15 minutes (${PROOF[purpose]}). If this was not you, change your password and freeze your account.`);
+}).catch(e => console.error('Could not log a wrong OTP:', e.message));
+
 /** Five guesses in total (resending does not reset them), then the challenge is dead. */
-export async function useOtp(id, purposes, code) {
+export async function useOtp(req, id, purposes, code) {
   const [o] = await query(`UPDATE otps SET attempts=attempts+1
     WHERE id=$1 AND purpose = ANY($2) AND attempts < 5 AND expires_at > now() RETURNING *`, [uuid(id), purposes]);
-  const ok = o && o.deliver && typeof code === 'string' && same(o.code_hash, codeHash(id, code));
+  const ok = o && (o.payload.challenge ? await verifyPasskey(o.payload.userId, o.payload.challenge, code)
+    : o.deliver && typeof code === 'string' && same(o.code_hash, codeHash(id, code)));
   // DELETE ... RETURNING makes it single-use even if two requests arrive together.
-  if (!ok || !(await query('DELETE FROM otps WHERE id=$1 RETURNING id', [id])).length) fail('Incorrect or expired OTP.');
+  if (!ok || !(await query('DELETE FROM otps WHERE id=$1 RETURNING id', [id])).length) {
+    const logged = o?.payload.userId && logWrongOtp(req, o);
+    if (o?.purpose === 'login' || o?.purpose === 'stepup') await logged; // elsewhere, waiting would reveal that the account exists
+    fail(o?.payload.challenge ? 'Passkey not accepted. Please try again.' : 'Incorrect or expired OTP.');
+  }
   return o;
 }
 
@@ -184,12 +224,16 @@ const actionOf = req => {
 };
 export async function otpApproved(req) {
   if (!req.body.otpId) return false;
-  const o = await useOtp(req.body.otpId, ['stepup'], req.body.otp);
+  const o = await useOtp(req, req.body.otpId, ['stepup'], req.body.otp);
   if (o.payload.action !== actionOf(req)) fail('This OTP was issued for a different request.');
   return true;
 }
 export async function askStepUp(req, reason) {
-  const [u] = await query('SELECT email FROM users WHERE id=$1', [req.session.user_id]);
-  const otpId = await startOtp('stepup', u.email, { action: actionOf(req) });
-  throw new HttpError(403, reason, { stepUp: otpId });
+  const [u] = await query('SELECT id, email FROM users WHERE id=$1', [req.session.user_id]);
+  const { otpId, passkey } = await startProof(req, 'stepup', u, { action: actionOf(req) });
+  throw new HttpError(403, reason, { stepUp: otpId, passkey });
+}
+/** Continue only if this exact request has been approved. */
+export async function needApproval(req, reason) {
+  if (!await otpApproved(req)) await askStepUp(req, reason);
 }

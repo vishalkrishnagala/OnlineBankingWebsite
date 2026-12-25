@@ -5,6 +5,7 @@ import { rateLimit } from 'express-rate-limit';
 import { HttpError, PROD, loadSession } from './security.js';
 import { auth } from './auth.js';
 import { bank } from './bank.js';
+import { DbStore } from './limits.js';
 
 const app = express();
 if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PROXY)); // number of proxies in front
@@ -31,7 +32,7 @@ app.use('/vendor/bootstrap', files('bootstrap/dist'));
 app.use('/vendor/icons', files('bootstrap-icons/font'));
 app.use(express.static(fileURLToPath(new URL('../public', import.meta.url))));
 
-app.use('/api', rateLimit({ windowMs: 60_000, limit: 300, standardHeaders: true, legacyHeaders: false,
+app.use('/api', rateLimit({ windowMs: 60_000, limit: 300, store: new DbStore('api'), standardHeaders: true, legacyHeaders: false,
   message: { error: 'Too many requests. Please slow down.' } }));
 app.use('/api', (req, res, next) => {
   res.set('Cache-Control', 'no-store');

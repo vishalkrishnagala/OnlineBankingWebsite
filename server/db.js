@@ -11,18 +11,21 @@ if (url) {
   // Real Postgres (Supabase: use the "Session pooler" connection string).
   const local = ['localhost', '127.0.0.1'].includes(new URL(url).hostname);
   const ca = process.env.DATABASE_CA && fs.readFileSync(process.env.DATABASE_CA, 'utf8');
-  const pool = new pg.Pool({ connectionString: url, ssl: local ? false : { rejectUnauthorized: true, ca },
-    onConnect: c => c.query('SET search_path = paylum') });
+  const lost = e => console.error('Database connection lost:', e.message); // unhandled, this would stop the server; the pool reconnects
+  const pool = new pg.Pool({ connectionString: url, connectionTimeoutMillis: 10_000, ssl: local ? false : { rejectUnauthorized: true, ca },
+    onConnect: c => { c.on('error', lost); return c.query('SET search_path = paylum'); } });
+  pool.on('error', lost);
   await pool.query(`SELECT pg_advisory_xact_lock(1); ${schema}`); // servers starting together take turns
   run = (sql, params) => pool.query(sql, params);
   transaction = async fn => {
     const c = await pool.connect();
+    let broken;
     try {
       await c.query('BEGIN');
       const out = await fn((sql, params) => c.query(sql, params));
       await c.query('COMMIT');
       return out;
-    } catch (e) { await c.query('ROLLBACK'); throw e; } finally { c.release(); }
+    } catch (e) { await c.query('ROLLBACK').catch(err => { broken = err; }); throw e; } finally { c.release(broken); }
   };
 } else {
   // Embedded Postgres, stored in ./data. No setup needed for local use.
@@ -37,4 +40,15 @@ if (url) {
 
 /** Run one query and return its rows. Inside tx(), use the function you are handed, never this one. */
 export const query = async (sql, params) => (await run(sql, params)).rows;
-export const tx = fn => transaction(q => fn(async (sql, params) => (await q(sql, params)).rows));
+export async function tx(fn) {
+  const committed = []; // work that must not happen if the transaction is rolled back
+  const out = await transaction(q => {
+    const run = async (sql, params) => (await q(sql, params)).rows;
+    run.afterCommit = job => committed.push(job);
+    return fn(run);
+  });
+  for (const job of committed) {
+    try { job(); } catch (e) { console.error('After-commit work failed:', e.message); } // already committed, so do not report failure
+  }
+  return out;
+}

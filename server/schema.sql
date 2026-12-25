@@ -117,6 +117,40 @@ CREATE TABLE IF NOT EXISTS sessions (
   last_seen timestamptz NOT NULL DEFAULT now()
 );
 
+ALTER TABLE sessions ADD COLUMN IF NOT EXISTS wrong_passwords int NOT NULL DEFAULT 0;
+
+-- Browsers that have completed a full login. A stranger's wrong passwords lock new devices, never these.
+CREATE TABLE IF NOT EXISTS trusted_devices (
+  id text NOT NULL,                           -- SHA-256 of a long-lived cookie
+  user_id uuid NOT NULL REFERENCES users(id),
+  failed_logins int NOT NULL DEFAULT 0,
+  locked_until timestamptz,
+  last_used timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (id, user_id)
+);
+
+CREATE TABLE IF NOT EXISTS passkeys (
+  id text PRIMARY KEY,
+  user_id uuid NOT NULL REFERENCES users(id),
+  public_key text NOT NULL,                   -- the private key never leaves the customer's device
+  counter bigint NOT NULL,
+  transports jsonb NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS passkeys_user ON passkeys(user_id);
+
+CREATE TABLE IF NOT EXISTS captchas (
+  id uuid PRIMARY KEY,
+  answer_hash text NOT NULL,
+  expires_at timestamptz NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS rate_limits (
+  key text PRIMARY KEY,
+  hits int NOT NULL,
+  reset_at timestamptz NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS otps (
   id uuid PRIMARY KEY,
   purpose text NOT NULL,
@@ -129,6 +163,8 @@ CREATE TABLE IF NOT EXISTS otps (
   expires_at timestamptz NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now()
 );
+
+ALTER TABLE otps ADD COLUMN IF NOT EXISTS ip text;
 
 CREATE TABLE IF NOT EXISTS audit_log (
   seq bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

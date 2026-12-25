@@ -10,8 +10,9 @@ any account. This version makes those decisions on a server.
 A manual review then found three more gaps that the automated tests had missed. The most serious let someone with a
 hijacked session send up to ₹9,999 to a stranger without an OTP. All three are fixed, and each has an attack test.
 
-No critical or high risk is known to be open. Eight lower risks are listed under [Still open](#still-open). This review
-was done within the project. It is not an independent penetration test.
+That review also listed eight lower risks. All eight now have a fix and attack tests, though two of them depend on a choice
+made by the customer or the operator. What remains is under [Still open](#still-open). No critical or high risk is known to be
+open. This review was done within the project. It is not an independent penetration test.
 
 **How severity is rated:** by what an attacker gains and what they need first. *Critical* needs no login. *High* moves
 money past a control. *Medium* weakens a control or hides an attack. *Low* has limited effect.
@@ -28,9 +29,9 @@ Nothing sent by a browser is trusted.
 
 | STRIDE threat | Example | Main defence |
 |---|---|---|
-| Spoofing | Logging in with a stolen password | Email OTP, lockout, new-device alert |
+| Spoofing | Logging in with a stolen password | Passkey or email OTP, lockout, new-device alert |
 | Tampering | Changing the amount after approval | OTP tied to the exact request |
-| Repudiation | "I never made that payment" | Append-only ledger, hash-chained audit log |
+| Repudiation | "I never made that payment" | Append-only ledger, hash-chained audit log with a second copy |
 | Information disclosure | Reading another customer's statement | Ownership check in every query, encryption |
 | Denial of service | Flooding the login page | Limits per IP address, small request size |
 | Elevation of privilege | A child reaching the parent's account | Child sessions open only their own wallet |
@@ -61,12 +62,34 @@ Nothing sent by a browser is trusted.
 - **Problem:** wrong "old password" attempts on the change-password page were counted, and five locked the page, but nothing
   was logged and the customer was not told.
 - **Attack:** someone with a stolen session guesses the password without leaving a trace.
-- **Fix:** every wrong attempt goes in the audit log. The fifth is logged as a lock and alerts the customer.
-- **Tests:** "Wrong old passwords are logged" and "Fifth wrong old password locks, logs and alerts".
+- **Fix:** every wrong attempt goes in the audit log. The fifth signs that device out and alerts the customer.
+- **Tests:** "Wrong old passwords are logged" and "Fifth wrong old password ends the session", with the check after it.
 
 **Why the tests missed these:** they checked that each defence worked where it was used, not that it was used everywhere it
 was needed. The first version of the test for finding 2 also passed for the wrong reason: earlier spending had triggered a
 different OTP rule. The tests now check the reason for the OTP as well.
+
+### 4 to 11. The eight risks left open by the first review
+
+| # | Risk | Severity | Fix |
+|---|---|---|---|
+| 4 | Email OTPs can be phished | Medium | Passkeys (WebAuthn). Once a customer adds one, login and approvals require it, with no way back to an OTP |
+| 5 | Bills and recharges to a new number needed no OTP | Medium | Each new consumer or phone number counts as a new payee |
+| 6 | Loans needed no OTP | Medium | Loans and credit cards need approval |
+| 7 | Payment alerts could be turned off without a trace | Medium | Needs approval, is logged, and sends an alert |
+| 8 | Deleting the newest audit entries was not detected, and the log could be rebuilt by someone with the database and the key | Medium | Each entry is copied to a file outside the database and, if `AUDIT_URL` is set, to another system. The app reports any copied entry missing from the database |
+| 9 | Wrong payment OTPs were not logged | Low | Each is logged, and every third in 15 minutes sends an alert |
+| 10 | Knowing an email was enough to lock its owner out | Low | Browsers that have logged in before are counted and locked separately from new devices |
+| 11 | CAPTCHAs and rate limits were kept in memory | Low | Kept in the database, so they survive a restart and can be shared by several servers |
+
+Raising a child's limit and unfreezing a child's wallet now need approval too, for the same reason as findings 5 to 7.
+
+### 12. A database outage stopped the server: Medium
+
+- **Problem:** losing the connection to a PostgreSQL server raised an error that nothing handled, so the whole app shut down.
+  It was found while testing the fixes above. The embedded database was not affected.
+- **Fix:** the app logs the problem, answers with a general error, and reconnects by itself. Connecting gives up after 10 seconds.
+- **Test:** done by hand, by cutting and restoring the connection. It is not part of the attack suite.
 
 ## Flaws in the first version (fixed)
 
@@ -84,28 +107,28 @@ different OTP rule. The tests now check the reason for the OTP as well.
 
 ## Still open
 
-The first four were found while checking for problems similar to findings 1 to 3.
-
-| Risk | Severity | Suggested fix |
+| Risk | Severity | What would close it |
 |---|---|---|
-| Bills and recharges under ₹10,000 a day need no OTP, even for a number never used before | Medium | Treat a new consumer or phone number as a new payee |
-| A hijacked session can turn off payment alerts with no log entry | Medium | Log the change and always send security alerts |
-| Loans are approved without an OTP | Medium | Ask for a step-up OTP |
-| Wrong payment OTPs are limited to five per code, but not logged | Low | Log each failure and alert on repeats |
-| Email OTPs can be phished | Medium | Passkeys (WebAuthn) |
-| Knowing a customer's email is enough to lock their login for 15 minutes | Low | Slow down by device and IP address before locking |
-| Someone with both the database and the server's key could rebuild the audit log, and deleting only the newest entries is not detected | Medium | Copy entries to a separate system |
-| CAPTCHAs and rate limits are kept in memory, so they do not work across several servers | Low | Move them to the database |
+| Customers who have not added a passkey still use email OTPs, which can be phished | Medium | Make passkeys compulsory. That needs a safe way to recover a lost one |
+| A customer who loses every passkey cannot log in | Low | A recovery process with an identity check. The app advises adding a second passkey |
+| Without `AUDIT_URL`, both copies of the audit log are on the same server. Someone who controls it could change both | Medium | Set `AUDIT_URL` to a separate system with its own login |
+| A stranger can still block login from *new* devices for 15 minutes, or use up a customer's OTP requests from several addresses | Low | Bot detection in front of the app |
+| Simple CAPTCHAs can be solved by a script | Low | The lockout and rate limits are the stronger defence |
+| The statement PDF password can be guessed by someone who knows the customer's name and birthday | Low | A random password shown in the app |
 
 ## How it was tested
 
 | Check | Result on 25 December 2026 |
 |---|---|
-| Attack suite on the embedded database | 82 of 82 passed |
-| Attack suite on a full PostgreSQL server | 82 of 82 passed |
-| Main forms in a real browser | 35 of 35 passed |
+| Attack suite on the embedded database | 116 of 116 passed |
+| Attack suite on a full PostgreSQL server | 111 of 111 passed. The five log tampering checks edit the embedded database's files, so they run only there |
+| Main forms in a real browser, including passkeys with a virtual authenticator | 40 of 40 passed |
+| Opening a database made by the previous version | Login, balance and audit log carried over |
+| Two servers sharing one PostgreSQL database | A limit of 5 requests applied to both together |
+| Database connection cut and restored | The app kept running and recovered |
 | `npm audit` | 0 known vulnerabilities |
 
-The tests for findings 1 to 3 were run before the fixes, and the ones for each gap failed. Run the suite with `npm test`.
+Run the suite with `npm test`.
 
-**Not tested:** Supabase, a public deployment, heavy load, and outside scanners such as ZAP or Burp Suite.
+**Not tested:** a physical security key or fingerprint reader, Supabase, a public deployment, heavy load, and
+outside scanners such as ZAP or Burp Suite.

@@ -5,6 +5,14 @@ export const when = d => new Date(d).toLocaleString();
 export const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const go = url => { location.href = url; };
 
+/** Show the browser's passkey prompt and return the signed answer. */
+export async function usePasskey(options) {
+  if (!window.PublicKeyCredential?.parseRequestOptionsFromJSON) throw new Error('This browser is too old for passkeys. Please update it.');
+  try {
+    return (await navigator.credentials.get({ publicKey: PublicKeyCredential.parseRequestOptionsFromJSON(options) })).toJSON();
+  } catch { throw new Error('Passkey check cancelled. Nothing was changed.'); }
+}
+
 /** Call the server. If it asks for an OTP, collect one and repeat the same request with it. */
 export async function api(path, body) {
   const res = await fetch(`/api/${path}`, body && {
@@ -13,9 +21,10 @@ export async function api(path, body) {
   const data = await res.json();
   if (res.ok) return data;
   if (data.stepUp) {
-    const otp = prompt(`${data.error}\nEnter the 6-digit OTP sent to your email:`);
+    const otp = data.passkey ? await usePasskey(data.passkey)
+      : prompt(`${data.error}\nEnter the 6-digit OTP sent to your email:`)?.trim();
     if (!otp) throw new Error('Cancelled. Nothing was changed.');
-    return api(path, { ...body, otpId: data.stepUp, otp: otp.trim() });
+    return api(path, { ...body, otpId: data.stepUp, otp });
   }
   if (res.status === 401 && !path.startsWith('auth/')) {
     alert(data.error);

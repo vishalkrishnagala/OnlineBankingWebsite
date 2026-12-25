@@ -3,8 +3,9 @@ import { Router } from 'express';
 import PDFDocument from 'pdfkit';
 import { query, tx } from './db.js';
 import { NAME, emailOf, match, newAccountNumber } from './auth.js';
+import { checkNewPasskey, newPasskeyOptions } from './passkeys.js';
 import { HttpError, addAlert, askStepUp, audit, auditIntact, checkPassword, decrypt, encrypt, fail, hashPassword,
-  lookupHash, otpApproved, requireStrongPassword, requireUser } from './security.js';
+  lookupHash, needApproval, otpApproved, requireStrongPassword, requireUser, startOtp, uuid } from './security.js';
 
 export const bank = Router();
 const OTP_ABOVE = 10_000;
@@ -232,8 +233,10 @@ bank.post('/bills', async (req, res) => {
   const number = match(b.number, /^[A-Za-z0-9-]{4,20}$/, 'Invalid number.');
   if (service === 'Mobile') match(number, /^[6-9]\d{9}$/, 'Mobile number must be 10 digits.');
   const recharge = service === 'Mobile' || service === 'DTH';
+  const provider = recharge ? '' : text(b.provider, 'provider name');
   await debit(req, { accountId: b.from, amount: money(b.amount), type: recharge ? 'Recharge' : 'Utility',
-    description: recharge ? `${service} recharge for ${number}` : `${service}: ${text(b.provider, 'provider name')} (${number})` });
+    counterparty: lookupHash(`bill:${service}:${provider}:${number}`.toLowerCase()),
+    description: recharge ? `${service} recharge for ${number}` : `${service}: ${provider} (${number})` });
   res.json({ ok: true });
 });
 
@@ -250,6 +253,7 @@ bank.post('/applications/card', async (req, res) => {
   const fee = Object.hasOwn(CARDS, req.body.type) ? CARDS[req.body.type] : fail('Invalid card type.');
   await needKyc(userId);
   if (income < 30_000) fail('Minimum income ₹30,000 required.');
+  await needApproval(req, 'OTP needed to issue a credit card.');
   const number = `4${String(randomInt(1e14)).padStart(14, '0')}`;
   const sum = [...number].reverse().reduce((s, d, i) => s + (i % 2 ? +d : d * 2 > 9 ? d * 2 - 9 : d * 2), 0);
   const card = number + ((10 - (sum % 10)) % 10); // Luhn check digit
@@ -270,6 +274,7 @@ bank.post('/applications/loan', async (req, res) => {
   if (!Number.isInteger(years) || years < 1 || years > 30) fail('Tenure must be between 1 and 30 years.');
   id(req.body.account);
   await needKyc(userId);
+  await needApproval(req, 'OTP needed to take a loan.');
   const r = LOAN_RATE / 1200, n = years * 12, growth = (1 + r) ** n;
   const emi = Math.round((amount * r * growth) / (growth - 1) * 100) / 100, loanId = `LN${randomInt(1e7, 1e8)}`;
   const approved = await tx(async q => {
@@ -338,26 +343,28 @@ bank.post('/profile', async (req, res) => {
   await tx(async q => {
     await q('UPDATE users SET full_name=$2, phone=$3, address=$4, pan_enc=coalesce($5,pan_enc) WHERE id=$1', values);
     await audit(q, req, userId, 'PROFILE_UPDATED');
+    await addAlert(q, userId, 'Your profile details were updated.');
   });
   res.json({ ok: true });
 });
 bank.post('/password', async (req, res) => {
   const userId = req.session.user_id;
-  // Same five-strike lock as login, so a stolen session cannot be used to guess the password.
-  const [u] = await query(`UPDATE users SET failed_logins=failed_logins+1 WHERE id=$1 AND (locked_until IS NULL OR locked_until < now())
-    RETURNING password_hash, failed_logins`, [userId]);
-  if (!u) fail('Too many wrong passwords. Try again in 15 minutes.', 429);
-  if (!await checkPassword(String(req.body.old ?? '').slice(0, 128), u.password_hash)) {
+  // Counted before the check, so parallel guesses cannot slip through. Five wrong guesses end the session that made them.
+  const [s] = await query(`UPDATE sessions SET wrong_passwords=wrong_passwords+1 WHERE id=$1 AND wrong_passwords < 5
+    RETURNING wrong_passwords, (SELECT password_hash FROM users WHERE id=$2)`, [req.session.id, userId]);
+  if (!s) fail('Too many wrong passwords. Please login again.', 401);
+  if (!await checkPassword(String(req.body.old ?? '').slice(0, 128), s.password_hash)) {
     await tx(async q => {
       await audit(q, req, userId, 'PASSWORD_CHECK_FAILED', 'change password');
-      if (u.failed_logins < 5) return;
-      await q("UPDATE users SET failed_logins=0, locked_until=now()+interval '15 minutes' WHERE id=$1", [userId]);
-      await audit(q, req, userId, 'ACCOUNT_LOCKED', '5 wrong old passwords');
-      await addAlert(q, userId, 'Password changes and login locked for 15 minutes after 5 wrong passwords. If this was not you, freeze your account.');
+      if (s.wrong_passwords < 5) return;
+      await q('DELETE FROM sessions WHERE id=$1', [req.session.id]);
+      await audit(q, req, userId, 'SESSION_ENDED', '5 wrong old passwords');
+      await addAlert(q, userId, 'A device was signed out after 5 wrong passwords on the change password page. If this was not you, change your password and freeze your account.');
     });
+    if (s.wrong_passwords >= 5) fail('Too many wrong passwords. Please login again.', 401);
     fail('Old password is incorrect.');
   }
-  await query('UPDATE users SET failed_logins=0 WHERE id=$1', [userId]);
+  await query('UPDATE sessions SET wrong_passwords=0 WHERE id=$1', [req.session.id]);
   await requireStrongPassword(req.body.password);
   const hash = await hashPassword(req.body.password);
   await tx(async q => {
@@ -372,7 +379,7 @@ bank.post('/limit', async (req, res) => {
   const limit = money(req.body.limit, 'limit'), userId = req.session.user_id;
   if (limit < 1000 || limit > 100_000) fail('Limit must be between ₹1,000 and ₹1,00,000.');
   const [u] = await query('SELECT transaction_limit FROM users WHERE id=$1', [userId]);
-  if (limit > Number(u.transaction_limit) && !await otpApproved(req)) await askStepUp(req, 'OTP needed to raise your limit.');
+  if (limit > Number(u.transaction_limit)) await needApproval(req, 'OTP needed to raise your limit.');
   await tx(async q => {
     await q('UPDATE users SET transaction_limit=$2 WHERE id=$1', [userId, limit]);
     await audit(q, req, userId, 'LIMIT_CHANGED', String(limit));
@@ -380,9 +387,15 @@ bank.post('/limit', async (req, res) => {
   res.json({ ok: true });
 });
 bank.post('/preferences', async (req, res) => {
-  const { balance, transaction, offers } = req.body;
-  await query('UPDATE users SET balance_alerts=$2, transaction_alerts=$3, offers_alerts=$4 WHERE id=$1',
-    [req.session.user_id, balance === true, transaction === true, offers === true]);
+  const userId = req.session.user_id, [balance, transaction, offers] = ['balance', 'transaction', 'offers'].map(k => req.body[k] === true);
+  const [u] = await query('SELECT balance_alerts, transaction_alerts FROM users WHERE id=$1', [userId]);
+  if ((u.balance_alerts && !balance) || (u.transaction_alerts && !transaction)) await needApproval(req, 'OTP needed to turn off alerts.');
+  await tx(async q => {
+    await q('UPDATE users SET balance_alerts=$2, transaction_alerts=$3, offers_alerts=$4 WHERE id=$1', [userId, balance, transaction, offers]);
+    const now = `balance ${balance ? 'on' : 'off'}, transaction ${transaction ? 'on' : 'off'}`;
+    await audit(q, req, userId, 'ALERTS_CHANGED', now);
+    await addAlert(q, userId, `Your alert settings were changed: ${now}. Security alerts are always on.`);
+  });
   res.json({ ok: true });
 });
 bank.get('/alerts', async (req, res) => res.json(await query(
@@ -395,6 +408,7 @@ bank.get('/security', async (req, res) => {
   const sessions = await query(`SELECT id,ip,user_agent,last_seen FROM sessions WHERE user_id=$1
     AND last_seen > now() - interval '15 minutes' ORDER BY last_seen DESC`, [userId]);
   res.json({ frozen: u.frozen, intact: await auditIntact(userId),
+    passkeys: await query('SELECT id,created_at FROM passkeys WHERE user_id=$1 ORDER BY created_at', [userId]),
     sessions: sessions.map(({ id: sid, ...s }) => ({ ...s, ref: sid.slice(0, 16), current: sid === req.session.id })),
     activity: await query('SELECT event,detail,ip,at FROM audit_log WHERE user_id=$1 ORDER BY seq DESC LIMIT 15', [userId]) });
 });
@@ -408,10 +422,44 @@ bank.post('/security/signout', async (req, res) => {
 });
 bank.post('/security/freeze', async (req, res) => {
   const frozen = req.body.frozen === true, userId = req.session.user_id;
-  if (!frozen && !await otpApproved(req)) await askStepUp(req, 'OTP needed to unfreeze your account.'); // freezing is instant
+  if (!frozen) await needApproval(req, 'OTP needed to unfreeze your account.'); // freezing is instant
   await tx(async q => {
     await q('UPDATE users SET frozen=$2 WHERE id=$1', [userId, frozen]);
     await audit(q, req, userId, frozen ? 'ACCOUNT_FROZEN' : 'ACCOUNT_UNFROZEN');
+  });
+  res.json({ ok: true });
+});
+
+/* ---------- passkeys: once a customer has one, it replaces the emailed OTP ---------- */
+bank.post('/security/passkeys/start', async (req, res) => {
+  const [u] = await query('SELECT id, email, full_name FROM users WHERE id=$1', [req.session.user_id]);
+  await needApproval(req, 'OTP needed to add a passkey.');
+  const options = await newPasskeyOptions(u);
+  res.json({ options, passkeyId: await startOtp(req, 'passkey', u.email, { userId: u.id, challenge: options.challenge }, false) });
+});
+bank.post('/security/passkeys', async (req, res) => {
+  const userId = req.session.user_id;
+  const [o] = await query(`DELETE FROM otps WHERE id=$1 AND purpose='passkey' AND payload->>'userId'=$2 AND expires_at > now() RETURNING payload`,
+    [uuid(req.body.passkeyId), userId]);
+  const key = o && await checkNewPasskey(o.payload.challenge, req.body.credential);
+  if (!key) fail('The passkey could not be added. Please try again.');
+  await tx(async q => {
+    const added = await q(`INSERT INTO passkeys(id,user_id,public_key,counter,transports) VALUES($1,$2,$3,$4,$5)
+      ON CONFLICT (id) DO NOTHING RETURNING id`, [key.id, userId, key.publicKey, key.counter, JSON.stringify(key.transports)]);
+    if (!added.length) fail('This passkey is already in use.');
+    await q('DELETE FROM sessions WHERE user_id=$1 AND id<>$2', [userId, req.session.id]); // they signed in with something weaker
+    await audit(q, req, userId, 'PASSKEY_ADDED', 'other devices signed out');
+    await addAlert(q, userId, 'A passkey was added. It now replaces emailed OTPs for login and approvals.');
+  });
+  res.json({ ok: true });
+});
+bank.post('/security/passkeys/remove', async (req, res) => {
+  const key = match(req.body.id, /^[\w-]{16,1400}$/, 'Invalid passkey.'), userId = req.session.user_id;
+  await needApproval(req, 'Approval needed to remove a passkey.');
+  await tx(async q => {
+    if (!(await q('DELETE FROM passkeys WHERE id=$1 AND user_id=$2 RETURNING id', [key, userId])).length) fail('Passkey not found.', 404);
+    await audit(q, req, userId, 'PASSKEY_REMOVED');
+    await addAlert(q, userId, 'A passkey was removed from your account.');
   });
   res.json({ ok: true });
 });
@@ -436,6 +484,7 @@ bank.post('/kiddy/update', async (req, res) => {
   const w = await wallet(req);
   const limit = req.body.limit === undefined ? w.monthly_limit : money(req.body.limit, 'limit');
   const active = typeof req.body.active === 'boolean' ? req.body.active : w.is_active;
+  if (Number(limit) > Number(w.monthly_limit) || (active && !w.is_active)) await needApproval(req, 'OTP needed to raise the limit or unfreeze a wallet.');
   await query('UPDATE kiddy_wallets SET monthly_limit=$2, is_active=$3 WHERE wallet_id=$1', [w.wallet_id, limit, active]);
   if (!active) await query('DELETE FROM sessions WHERE wallet_id=$1', [w.wallet_id]);
   res.json({ ok: true });

@@ -26,18 +26,20 @@ A new account starts at ₹0. To get demo money: **Update Profile** (add PAN and
 npm test
 ```
 
-Starts private copies of the app and runs 82 checks: broken access control, injection, CSRF, OTP replay,
-race conditions, brute force, user enumeration and more.
+Starts private copies of the app and runs 116 checks: broken access control, injection, CSRF, OTP replay, passkey
+phishing, race conditions, brute force, audit log tampering and more.
 
 ## Security features
 
 - Passwords hashed with scrypt and checked against known breaches; email OTP on every login
-- Step-up OTP tied to the exact payment (new payee or child wallet, ₹10,000+ in 24 hours, rapid payments, raising limits)
+- Passkeys (WebAuthn): fingerprint, face or PIN instead of emailed OTPs, and useless to a phishing site
+- Step-up approval tied to the exact request: new payees, billers and child wallets, ₹10,000+ in 24 hours, rapid payments,
+  loans, cards, raising limits, turning off alerts
 - Aadhaar and PAN encrypted with AES-256-GCM; card numbers never stored
 - HttpOnly, SameSite=Strict sessions; 15-minute idle and 8-hour absolute timeout
 - Strict Content-Security-Policy with no inline scripts and no CDNs
-- Rate limiting, account lockout, server-side CAPTCHA
-- Row-locked transactions, append-only ledger, hash-chained audit log
+- Rate limits and server-side CAPTCHAs that survive a restart; lockout that a stranger cannot use against the owner
+- Row-locked transactions, append-only ledger, hash-chained audit log with a second copy outside the database
 - Security Center: devices, activity log, emergency freeze
 
 ## Layout
@@ -47,6 +49,8 @@ race conditions, brute force, user enumeration and more.
 | `public/` | Pages, styles and browser scripts (the only folder the web can see) |
 | `server/security.js` | Encryption, passwords, sessions, OTPs, audit log |
 | `server/auth.js` | Sign up, login, password reset |
+| `server/passkeys.js` | Passkey checks |
+| `server/witness.js`, `server/limits.js` | Second copy of the audit log, shared rate limits |
 | `server/bank.js` | Accounts, payments, loans, cards, Kiddy Bank |
 | `server/schema.sql` | Database tables and rules |
 | `security/attack_test.py` | The attack suite |
@@ -54,7 +58,7 @@ race conditions, brute force, user enumeration and more.
 
 ## Production
 
-Set the values described in `.env.example` and serve over HTTPS. The app refuses to start without `DATABASE_URL` and `APP_KEY`.
+Set the values described in `.env.example` and serve over HTTPS. The app refuses to start without `DATABASE_URL`, `APP_KEY` and `ORIGIN`.
 If you used the first version with Supabase, also run `security/lock-old-supabase-tables.sql`.
 
 This is an educational project, not a real bank.
