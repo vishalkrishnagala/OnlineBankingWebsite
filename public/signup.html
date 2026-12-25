@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Paylum Signup</title>
+
+  <link href="/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+
+  <link href="/css/signup.css" rel="stylesheet">
+</head>
+
+<body>
+
+<a href="index.html" class="logo-link">
+  <img src="Images/Logo2-removebg-preview.png" alt="Paylum home">
+</a>
+
+<div class="main-part">
+  <div class="fs-4 fw-bold mb-4">Create Your Paylum Account</div>
+
+  <form id="signupForm" class="signup-box" novalidate>
+
+    <input id="name" class="form-control mb-2" placeholder="Full Name"/>
+    <div id="err-name" class="error-msg"></div>
+
+    <input id="email" class="form-control mb-2" placeholder="Email"/>
+    <div id="err-email" class="error-msg"></div>
+
+    <input id="phone" class="form-control mb-2" placeholder="Phone (10 digits)"/>
+    <div id="err-phone" class="error-msg"></div>
+
+    <input id="dob" type="date" class="form-control mb-2"/>
+    <div id="err-dob" class="error-msg"></div>
+
+    <select id="gender" class="form-select mb-2">
+      <option value="">Select Gender</option>
+      <option>Male</option>
+      <option>Female</option>
+      <option>Other</option>
+    </select>
+    <div id="err-gender" class="error-msg"></div>
+
+    <input id="aadhaar" class="form-control mb-2" placeholder="Aadhaar (12 digits)"/>
+    <div id="err-aadhaar" class="error-msg"></div>
+
+    <!-- 🔥 NEW — Account Type -->
+    <select id="account_type" class="form-select mb-2">
+      <option value="">Select Account Type</option>
+      <option>Savings</option>
+      <option>Current</option>
+      <option>Salary</option>
+      <option>Joint</option>
+      <option>Student</option>
+    </select>
+    <div id="err-type" class="error-msg"></div>
+    <!-- END NEW FIELD -->
+
+    <div class="password-wrapper mb-2">
+      <input id="password" type="password" class="form-control" placeholder="Password"/>
+      <span class="toggle-password" data-toggle-password="password">👁️</span>
+    </div>
+    <div id="err-password" class="error-msg"></div>
+
+    <div class="password-wrapper mb-2">
+      <input id="confirm_password" type="password" class="form-control" placeholder="Confirm Password"/>
+      <span class="toggle-password" data-toggle-password="confirm_password">👁️</span>
+    </div>
+    <div id="err-confirm" class="error-msg"></div>
+
+    <!-- CAPTCHA -->
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <span id="signupCaptcha" class="fw-bold text-info">Loading…</span>
+      <button type="button" class="reload-btn" data-captcha-reload>⟳ Reload</button>
+    </div>
+
+    <input id="signupCaptchaInput" class="form-control mb-2" placeholder="Enter CAPTCHA"/>
+    <div id="err-captcha" class="error-msg"></div>
+
+    <div id="err-general" class="error-msg"></div>
+
+    <button class="btn-custom mt-2" type="submit">Sign Up</button>
+    <button type="button" data-href="index.html" class="back-btn">⬅ Back</button>
+
+  </form>
+</div>
+
+
+<script type="module" src="/js/pages/signup.js"></script>
+</body>
+</html>

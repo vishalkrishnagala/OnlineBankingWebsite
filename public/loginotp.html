@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Paylum - Login OTP Verification</title>
+
+  <link href="/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+
+  <link href="/css/loginotp.css" rel="stylesheet">
+</head>
+
+<body>
+
+<a class="logo" href="index.html">
+  <img src="Images/Logo2-removebg-preview.png" alt="Paylum home">
+</a>
+
+<div class="main">
+
+  <div class="otp-box">
+    <h2 class="fw-bold">Login OTP Verification</h2>
+    <p>Enter the 6-digit OTP sent to your email</p>
+
+    <div class="otp-inputs">
+      <input maxlength="1" class="otp" inputmode="numeric">
+      <input maxlength="1" class="otp" inputmode="numeric">
+      <input maxlength="1" class="otp" inputmode="numeric">
+      <input maxlength="1" class="otp" inputmode="numeric">
+      <input maxlength="1" class="otp" inputmode="numeric">
+      <input maxlength="1" class="otp" inputmode="numeric">
+    </div>
+
+    <button id="verifyBtn" class="btn btn-success w-100 mt-3">Verify OTP</button>
+
+    <span id="resendBtn" class="text-info mt-2">Resend OTP</span>
+
+    <button data-href="login.html" class="btn btn-secondary w-100 mt-3">
+      ⬅ Back
+    </button>
+
+    <div id="timerDisplay" class="timer">⏳ Time Left: 120s</div>
+    <div style="margin-top:10px; font-size:13px; color:#ffdf70;">
+      ⚠ If you did not receive the OTP, please check your <b>Spam / Junk</b> folder.
+    </div>
+
+  </div>
+</div>
+
+
+
+<script type="module" src="/js/pages/loginotp.js"></script>
+</body>
+</html>

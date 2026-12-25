@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>International Remittance – Paylum Bank</title>
+
+<link href="/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+<link href="/vendor/icons/bootstrap-icons.css" rel="stylesheet">
+
+<link href="/css/international-remittance.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- MENU -->
+<div class="menu-toggle">
+  <button id="menuBtn" class="btn btn-link p-0">
+    <img src="../Images/transparent-hd-white-menu-burger-icon-701751695037039ulxnzxwywi.png" alt="Menu">
+  </button>
+</div>
+
+<div id="sidebar" class="sidebar">
+  <a href="../main.html"><i class="bi bi-house-door"></i> Home</a>
+  <a href="../main.html"><i class="bi bi-person-circle"></i> Account</a>
+  <a href="../main.html"><i class="bi bi-gear"></i> Features</a>
+  <a id="logoutBtn" role="button"><i class="bi bi-box-arrow-right"></i> Logout</a>
+</div>
+
+<!-- FORM -->
+<div class="container">
+  <div class="form-box">
+    <h2 class="text-info mb-4"><i class="bi bi-globe2"></i> International Remittance</h2>
+
+    <form id="remitForm">
+      <div class="row g-3">
+
+        <div class="col-md-6">
+          <label class="form-label">Recipient Name</label>
+          <input type="text" class="form-control" id="rName" required>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">Destination Country</label>
+          <select id="country" class="form-select">
+            <option value="USD">USA (USD)</option>
+            <option value="GBP">UK (GBP)</option>
+            <option value="JPY">Japan (JPY)</option>
+          </select>
+        </div>
+
+        <div class="col-md-12">
+          <label class="form-label">Amount in INR</label>
+          <input type="number" step="0.01" class="form-control" id="inr" min="1" required>
+        </div>
+
+      </div>
+
+      <button class="btn btn-success w-100 mt-4" type="submit">
+        <i class="bi bi-send"></i> Send Money
+      </button>
+
+    </form>
+
+    <div id="res" class="text-center mt-3 fw-bold"></div>
+  </div>
+</div>
+
+<footer>&copy; 2025 Paylum Bank</footer>
+
+
+<script type="module" src="/js/pages/international-remittance.js"></script>
+</body>
+</html>

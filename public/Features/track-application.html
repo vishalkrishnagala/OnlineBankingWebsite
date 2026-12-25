@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Track Application – Paylum Bank</title>
+
+<link href="/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+<link href="/vendor/icons/bootstrap-icons.css" rel="stylesheet">
+
+<link href="/css/track-application.css" rel="stylesheet">
+</head>
+
+<body>
+
+<!-- ================= SIDEBAR ================= -->
+<div class="menu-toggle">
+  <button id="menuBtn" class="btn btn-link p-0">
+    <img src="../Images/transparent-hd-white-menu-burger-icon-701751695037039ulxnzxwywi.png" alt="Menu">
+  </button>
+</div>
+
+<div id="sidebar" class="sidebar">
+  <a href="../main.html"><i class="bi bi-house-door"></i> Home</a>
+  <a href="../main.html"><i class="bi bi-person-circle"></i> Account</a>
+  <a href="../main.html"><i class="bi bi-gear"></i> Features</a>
+  <a id="logoutBtn" role="button"><i class="bi bi-box-arrow-right"></i> Logout</a>
+</div>
+
+<!-- ================= CONTENT ================= -->
+<div class="container">
+ <div class="box">
+  <h2 class="text-info mb-4 text-center">
+    <i class="bi bi-search"></i> Track Your Applications
+  </h2>
+
+  <div class="table-responsive">
+    <table class="table table-dark table-hover text-center align-middle">
+      <thead>
+        <tr class="text-info">
+          <th>Application ID</th>
+          <th>Type</th>
+          <th>Amount</th>
+          <th>Status</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody id="appTable">
+        <tr>
+          <td colspan="5">Loading applications...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+ </div>
+</div>
+
+<footer>&copy; 2025 Paylum Bank</footer>
+
+
+<script type="module" src="/js/pages/track-application.js"></script>
+</body>
+</html>

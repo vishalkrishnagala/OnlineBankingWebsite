@@ -1,0 +1,45 @@
+body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #121212;
+      color: white;
+      min-height: 100vh;
+    }
+
+    .container-custom {
+      max-width: 1000px;
+      margin-top: 50px;
+      padding: 20px;
+      background-color: rgba(20, 20, 20, 0.9);
+      border-radius: 15px;
+      box-shadow: 0 0 20px rgba(0, 230, 230, 0.3);
+    }
+
+    .section-title {
+      color: #00e6e6;
+      font-weight: bold;
+      margin-bottom: 30px;
+    }
+
+    .table-dark th {
+      color: #00e6e6;
+      border-color: #333;
+    }
+    .table-dark td {
+      border-color: #333;
+    }
+
+    .positive { 
+      color: #28a745; 
+      font-weight: bold; 
+    }
+
+    .negative { 
+      color: #dc3545; 
+      font-weight: bold; 
+    }
+
+    .loader {
+      text-align: center;
+      padding: 50px;
+    }

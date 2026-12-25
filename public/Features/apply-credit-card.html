@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Apply for Credit Card – Paylum Bank</title>
+
+<link href="/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+<link href="/vendor/icons/bootstrap-icons.css" rel="stylesheet">
+
+<link href="/css/apply-credit-card.css" rel="stylesheet">
+</head>
+
+<body>
+
+<div class="menu-toggle">
+  <button id="menuBtn" class="btn btn-link p-0">
+    <img src="../Images/transparent-hd-white-menu-burger-icon-701751695037039ulxnzxwywi.png" alt="Menu">
+  </button>
+</div>
+
+<div id="sidebar" class="sidebar">
+  <a href="../main.html"><i class="bi bi-house-door"></i> Home</a>
+  <a href="../main.html"><i class="bi bi-person-circle"></i> Account</a>
+  <a href="../main.html"><i class="bi bi-gear"></i> Features</a>
+  <a id="logoutBtn" role="button"><i class="bi bi-box-arrow-right"></i> Logout</a>
+</div>
+
+<div class="container">
+ <div class="box">
+  <h2 class="text-info"><i class="bi bi-credit-card"></i> Apply for Credit Card</h2>
+
+  <form id="ccForm" class="mt-3">
+   <input id="name" class="form-control mb-2" placeholder="Full Name" required>
+   <input id="email" type="email" class="form-control mb-2" placeholder="Email" required>
+   <input type="number" step="0.01" id="income" class="form-control mb-2" placeholder="Monthly Income (₹)" required>
+
+   <select id="type" class="form-select mb-2">
+     <option>Gold Card</option>
+     <option>Platinum Card</option>
+     <option>Signature Card</option>
+   </select>
+
+   <button class="btn btn-success w-100">
+     <i class="bi bi-check2"></i> Submit Application
+   </button>
+  </form>
+
+  <div id="ccMsg" class="text-center mt-3 fw-bold"></div>
+ </div>
+</div>
+
+<footer>&copy; 2025 Paylum Bank</footer>
+
+
+<script type="module" src="/js/pages/apply-credit-card.js"></script>
+</body>
+</html>

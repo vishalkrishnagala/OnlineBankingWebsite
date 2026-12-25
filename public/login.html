@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Paylum Login</title>
+
+  <link href="/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+
+  <link href="/css/login.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- Logo -->
+  <a href="index.html" class="logo-link">
+    <img src="Images/Logo2-removebg-preview.png" alt="Paylum home">
+  </a>
+
+  <div class="main-part">
+    <div class="fs-4 fw-bold mb-4">Login to Paylum</div>
+
+    <form id="loginForm" class="login-box">
+
+      <input type="text" id="loginIdentifier" class="form-control mb-1" placeholder="Email" required />
+      <div id="loginIdError" class="error-msg"></div>
+
+      <div class="password-wrapper mb-1">
+        <input type="password" id="loginPassword" class="form-control" placeholder="Password" required />
+        <span class="toggle-password" data-toggle-password="loginPassword">👁️</span>
+      </div>
+      <div id="loginPassError" class="error-msg"></div>
+
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <span id="loginCaptchaCode" class="fw-bold fs-5 text-info">Loading...</span>
+        <button type="button" class="reload-btn" data-captcha-reload>⟳ Reload</button>
+      </div>
+
+      <input type="text" id="loginCaptchaInput" class="form-control mb-1" placeholder="Enter CAPTCHA" required />
+      <div id="loginCaptchaError" class="error-msg"></div>
+
+      <!-- Login -->
+      <button type="submit" class="btn btn-custom w-100 mt-2">Login</button>
+
+      <button type="button" data-href="index.html" class="btn btn-secondary w-100 mt-2">
+        ⬅ Back
+      </button>
+      <!-- Forgot Password -->
+      <div class="mt-2">
+        <a href="resetpassword.html" style="color:#ffc107; text-decoration:none; font-weight:bold;">
+          Forgot Password?
+        </a>
+      </div>
+
+
+      <!-- New User -->
+      <div class="new-user" data-href="signup.html">
+        New user? Click here to create an account
+      </div>
+
+    </form>
+  </div>
+
+
+<script type="module" src="/js/pages/login.js"></script>
+</body>
+</html>

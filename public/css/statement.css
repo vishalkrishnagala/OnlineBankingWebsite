@@ -1,0 +1,139 @@
+:root {
+  --accent: #00e6e6;
+  --muted: #d7e2e2;
+  --card-bg: rgba(10,10,10,0.85);
+  --glass: rgba(255,255,255,0.03);
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Roboto, Arial, sans-serif;
+  background: #0b0b0b;
+  color: #fff;
+}
+
+.page {
+  max-width: 980px;
+  margin: 28px auto;
+  padding: 20px;
+  background: linear-gradient(180deg, var(--glass), rgba(255,255,255,0.01));
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+  text-align: center;       /* ⬅ CENTER EVERYTHING */
+}
+
+/* Branding */
+.brand {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: center;   /* ⬅ Center logo + title */
+  margin-bottom: 14px;
+}
+
+.brand img {
+  height: 48px;
+  width: 48px;
+  object-fit: contain;
+}
+
+.brand h1 {
+  margin: 0;
+  color: var(--accent);
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+/* Meta cards section */
+.meta-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  justify-content: center;   /* ⬅ CENTER the cards */
+}
+
+.meta-card {
+  background: var(--card-bg);
+  padding: 12px 14px;
+  border-radius: 8px;
+  min-width: 220px;
+  text-align: center;        /* ⬅ center text inside cards */
+}
+
+.meta-card small {
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+/* Filters section */
+.filters {
+  background: var(--card-bg);
+  padding: 12px;
+  border-radius: 8px;
+  display: flex;
+  justify-content: center;   /* ⬅ Center filters */
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.filters label {
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+/* Inputs */
+input[type="month"],
+select {
+  background: #1a1a1a !important;
+  border: 1px solid #333 !important;
+  color: #fff !important;
+}
+
+/* Transaction Table */
+table.table thead th {
+  color: var(--accent);
+  border: none;
+  background: rgba(255,255,255,0.05);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+table.table tbody td {
+  color: #e6eef0;
+  border-top: 1px solid rgba(255,255,255,0.03);
+}
+
+/* Balances */
+.balance-row {
+  display: flex;
+  justify-content: center;   /* ⬅ CENTER balances */
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;   /* ⬅ CENTER buttons */
+  gap: 10px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+@media print {
+  body {
+    background: #fff;
+    color: #000;
+  }
+  .controls, .no-print {
+    display: none !important;
+  }
+  .page {
+    box-shadow: none;
+    margin: 0;
+    border-radius: 0;
+    padding: 16mm;
+    text-align: left; /* print in normal format */
+  }
+}

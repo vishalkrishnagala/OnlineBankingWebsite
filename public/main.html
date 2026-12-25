@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Paylum Dashboard</title>
+
+  <link href="/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/vendor/icons/bootstrap-icons.css" rel="stylesheet">
+  <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+
+  <link href="/css/main.css" rel="stylesheet">
+</head>
+<body>
+
+  <div class="menu-toggle">
+    <button id="menuBtn" aria-label="Toggle menu" class="btn btn-link p-0">
+      <img src="Images/transparent-hd-white-menu-burger-icon-701751695037039ulxnzxwywi.png" alt="Menu">
+    </button>
+  </div>
+
+  <div id="sidebar" class="sidebar" role="navigation" aria-label="Sidebar">
+    <a href="main.html" class="sidebar-link"><i class="bi bi-house-door"></i> Home</a>
+    <a href="#" id="accountMenuBtn" class="sidebar-link">
+  <i class="bi bi-person-circle"></i> Account
+</a>
+
+    <!-- FEATURES (Collapsible) -->
+    <div class="sidebar-link submenu-toggle">
+      <i class="bi bi-gear"></i> Features
+      <span class="submenu-arrow">▶</span>
+    </div>
+
+    <div class="submenu">
+
+  <a href="Features/account.html" class="submenu-item">
+    Manage Accounts
+  </a>
+
+  <a href="Features/internal-transfer.html" class="submenu-item">
+    Internal Transfer
+  </a>
+
+  <a href="Features/external-transfer.html" class="submenu-item">
+    External Transfer
+  </a>
+
+  <a href="Features/international-remittance.html" class="submenu-item">
+    International Remittance
+  </a>
+
+  <a href="Features/utility.html" class="submenu-item">
+    Utility Payments
+  </a>
+
+  <a href="Features/mobile-recharge.html" class="submenu-item">
+    Mobile Recharge
+  </a>
+
+  <a href="Features/apply-credit-card.html" class="submenu-item">
+    Apply Credit Card
+  </a>
+
+  <a href="Features/apply-loans.html" class="submenu-item">
+    Apply Loans
+  </a>
+
+  <a href="Features/emi-calculator.html" class="submenu-item">
+    EMI Calculator
+  </a>
+
+  <a href="Features/track-application.html" class="submenu-item">
+    Track Application
+  </a>
+
+  <a href="Features/pay-credit-card.html" class="submenu-item">
+    Pay Credit Card Bill
+  </a>
+
+  <a href="Features/pay-loan.html" class="submenu-item">
+    Pay Loan EMI
+  </a>
+
+  <a href="Features/update-profile.html" class="submenu-item">
+    Update Profile
+  </a>
+
+  <a href="Features/change-password.html" class="submenu-item">
+    Change Password
+  </a>
+
+  <a href="Features/transaction-limit.html" class="submenu-item">
+    Transaction Limit
+  </a>
+
+  <a href="Features/fraud-alerts.html" class="submenu-item">
+    Fraud Alerts
+  </a>
+
+  <a href="Features/security-center.html" class="submenu-item">
+    Security Center
+  </a>
+
+  <a href="Features/alerts.html" class="submenu-item">
+    Alerts & Preferences
+  </a>
+
+  <a href="Features/kiddy-bank.html" class="submenu-item">
+    Kiddy Bank
+  </a>
+
+  <a href="Features/parent-monitor.html" class="submenu-item">
+    Parent Monitoring
+  </a>
+
+</div>
+
+
+    <a id="logoutBtn" role="button" class="sidebar-link logout-link">
+      <i class="bi bi-box-arrow-right"></i> Logout
+    </a>
+
+
+  </div>
+
+  <section class="hero">
+    <h1 id="welcomeTitle">Welcome to Paylum Bank</h1>
+    <p>Secure. Smart. Seamless Banking at Your Fingertips.</p>
+    <a href="#account-section" class="btn btn-cta">View Account</a>
+  </section>
+
+  <section id="account-section">
+    <div class="container">
+      <h2 class="section-title">Your Account Overview</h2>
+
+      <div class="row justify-content-center mb-5">
+        <div class="col-md-6">
+          <div class="account-main-card text-center">
+            <div class="icon-circle mb-3">
+              <i class="bi bi-person-circle"></i>
+            </div>
+            <h4 class="mb-2" id="userFullName">Loading User...</h4>
+            <h6 class="text-muted mb-3">Primary Account Holder</h6>
+
+            <div class="balance-display">
+              <h1 id="accountBalance">₹0.00</h1>
+              <p id="mainAccountLabel">Available Balance</p>
+            </div>
+
+            <div class="d-flex justify-content-center gap-3 mt-4">
+              <button id="viewTransBtn" class="btn btn-success"><i class="bi bi-cash-stack"></i> View Transactions</button>
+              <button id="downloadStmtBtn" class="btn btn-info"><i class="bi bi-download"></i> Download Statement</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-md-3 col-sm-6">
+          <div class="account-detail-card">
+            <i class="bi bi-hash"></i>
+            <h6>Account Number</h6>
+            <p id="accountNumber">Loading...</p>
+          </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+          <div class="account-detail-card">
+            <i class="bi bi-wallet2"></i>
+            <h6>Account Type</h6>
+            <p id="accountType">Loading...</p>
+          </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+          <div class="account-detail-card">
+            <i class="bi bi-clock-history"></i>
+            <h6>Last Login</h6>
+            <p id="lastLogin">Loading...</p>
+          </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+          <div class="account-detail-card">
+            <i class="bi bi-check2-circle"></i>
+            <h6>Status</h6>
+            <p id="accountStatus">Loading...</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-5">
+        <h4 class="text-center text-muted mb-4" style="border-top: 1px solid #333; padding-top: 20px;">Your Other Accounts (Switch)</h4>
+        <div class="row g-4 justify-content-center" id="switchAccountsRow">
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="features" class="features">
+    <div class="container">
+      <h2 class="section-title">Banking Services</h2>
+
+      <div class="row g-4">
+        <div class="col-md-4" id="feature-manage-accounts">
+          <a href="Features/account.html" class="feature-link">
+            <div class="feature-box">
+              <i class="bi bi-wallet2"></i>
+              <h5>Manage Accounts</h5>
+              <p>View balances for savings, checking, and loans.</p>
+            </div>
+          </a>
+        </div>
+        <div class="col-md-4">
+          <a href="Features/internal-transfer.html" class="feature-link">
+            <div class="feature-box">
+              <i class="bi bi-arrow-left-right"></i>
+              <h5>Internal Transfer</h5>
+              <p>Move funds instantly between your own accounts.</p>
+            </div>
+          </a>
+        </div>
+        <div class="col-md-4">
+          <a href="Features/external-transfer.html" class="feature-link">
+            <div class="feature-box">
+              <i class="bi bi-bank"></i>
+              <h5>External Transfer</h5>
+              <p>Send money via NEFT, RTGS, or IMPS.</p>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <div class="row g-4 mt-2">
+        <div class="col-md-4">
+          <a href="Features/international-remittance.html" class="feature-link">
+            <div class="feature-box">
+              <i class="bi bi-globe"></i>
+              <h5>International Remittance</h5>
+            </div>
+          </a>
+        </div>
+        <div class="col-md-4">
+          <a href="Features/utility.html" class="feature-link">
+            <div class="feature-box">
+              <i class="bi bi-lightning-charge"></i>
+              <h5>Utility Payments</h5>
+              <p>Pay electricity, water, and gas bills.</p>
+            </div>
+          </a>
+        </div>
+        <div class="col-md-4">
+          <a href="Features/mobile-recharge.html" class="feature-link">
+            <div class="feature-box">
+              <i class="bi bi-phone"></i>
+              <h5>Mobile Recharge</h5>
+              <p>Top up your mobile or DTH instantly.</p>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <h3 class="text-center mt-5 mb-4 text-secondary">Loans & Applications</h3>
+      <div class="row g-4 justify-content-center" >
+        <div class="col-md-3">
+          <a href="Features/apply-credit-card.html" class="feature-link">
+            <div class="feature-box">
+              <i class="bi bi-credit-card"></i>
+              <h5>Credit Card</h5>
+              <p>Apply for a new card.</p>
+            </div>
+          </a>
+        </div>
+        <div class="col-md-3">
+          <a href="Features/apply-loans.html" class="feature-link">
+            <div class="feature-box">
+              <i class="bi bi-cash-coin"></i>
+              <h5>Apply Loans</h5>
+              <p>Personal & Home loans.</p>
+            </div>
+          </a>
+        </div>
+        <div class="col-md-3">
+          <a href="Features/emi-calculator.html" class="feature-link">
+            <div class="feature-box">
+              <i class="bi bi-calculator"></i>
+              <h5>EMI Calculator</h5>
+            </div>
+          </a>
+        </div>
+        <div class="col-md-3">
+          <a href="Features/track-application.html" class="feature-link">
+            <div class="feature-box">
+              <i class="bi bi-search"></i>
+              <h5>Track Application</h5>
+            </div>
+          </a>
+        </div>
+        <div class="col-md-3" id="feature-pay-cc">
+  <a href="Features/pay-credit-card.html" class="feature-link">
+    <div class="feature-box">
+      <i class="bi bi-credit-card-2-front-fill"></i>
+      <h5>Pay Credit Card Bill</h5>
+      <p>Pay your monthly credit card dues instantly.</p>
+    </div>
+  </a>
+</div>
+
+<div class="col-md-3" id="feature-pay-loan">
+  <a href="Features/pay-loan.html" class="feature-link">
+    <div class="feature-box">
+      <i class="bi bi-cash-stack"></i>
+      <h5>Pay Loan EMI</h5>
+      <p>Pay your active loan EMI securely.</p>
+    </div>
+  </a>
+</div>
+
+<div class="col-md-3">
+    <a href="Features/dues-summary.html" class="feature-link">
+      <div class="feature-box special">
+        <i class="bi bi-receipt-cutoff"></i>
+        <h5>Total Dues</h5>
+        <p>Credit Card + Loan EMI Summary</p>
+      </div>
+    </a>
+  </div>
+
+      </div>
+
+      <h3 class="text-center mt-5 mb-4 text-secondary">Security & Profile</h3>
+      <div class="row g-4 justify-content-center">
+        <div class="col-md-3">
+          <a href="Features/update-profile.html" class="feature-link">
+            <div class="feature-box">
+              <i class="bi bi-person-gear"></i>
+              <h5>Update Profile</h5>
+            </div>
+          </a>
+        </div>
+        <div class="col-md-3">
+          <a href="Features/change-password.html" class="feature-link">
+            <div class="feature-box">
+              <i class="bi bi-key"></i>
+              <h5>Change Pass</h5>
+            </div>
+          </a>
+        </div>
+        <div class="col-md-3">
+          <a href="Features/transaction-limit.html" class="feature-link">
+            <div class="feature-box">
+              <i class="bi bi-sliders"></i>
+              <h5>Limits</h5>
+            </div>
+          </a>
+        </div>
+        <div class="col-md-3">
+          <a href="Features/fraud-alerts.html" class="feature-link">
+            <div class="feature-box">
+              <i class="bi bi-shield-exclamation"></i>
+              <h5>Fraud Alerts</h5>
+            </div>
+          </a>
+        </div>
+        <div class="col-md-3">
+          <a href="Features/security-center.html" class="feature-link">
+            <div class="feature-box">
+              <i class="bi bi-shield-lock"></i>
+              <h5>Security Center</h5>
+              <p>Devices, activity log and emergency freeze</p>
+            </div>
+          </a>
+        </div>
+        <div class="col-md-3">
+  <a href="Features/alerts.html" class="feature-link">
+    <div class="feature-box">
+      <i class="bi bi-bell-fill"></i>
+      <h5>Alerts & Preferences</h5>
+      <p>Manage your notification settings</p>
+    </div>
+  </a>
+</div>
+
+      </div>
+
+      <h3 class="text-center mt-5 mb-4" style="color: #ffd700;">Special Feature</h3>
+      <div class="row g-4 justify-content-center">
+        <div class="col-md-4">
+          <a href="Features/kiddy-bank.html" class="feature-link">
+            <div class="feature-box special">
+              <i class="bi bi-piggy-bank-fill"></i>
+              <h5>Kiddy Bank <sup class="text-warning" style="font-size: 0.6em; vertical-align: super;">For Minors</sup></h5>
+              <p>A smart, supervised account to teach kids financial literacy.</p>
+            </div>
+          </a>
+        </div>
+      </div>
+      <h3 class="text-center mt-5 mb-4 text-warning">Parental Controls</h3>
+
+<div class="row g-4 justify-content-center mb-5">
+  <div class="col-md-4">
+    <a href="Features/parent-monitor.html" class="feature-link">
+      <div class="feature-box special">
+        <i class="bi bi-eye-fill"></i>
+        <h5>Parent Monitoring</h5>
+        <p>
+          Track your child’s spending, wallet balance, and limits in real time.
+        </p>
+      </div>
+    </a>
+  </div>
+</div>
+
+
+    </div>
+  </section>
+
+  <footer>
+    &copy; 2025 Paylum Bank. All rights reserved.
+  </footer>
+
+
+<script type="module" src="/js/pages/main.js"></script>
+</body>
+</html>

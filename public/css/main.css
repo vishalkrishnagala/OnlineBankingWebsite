@@ -1,0 +1,313 @@
+body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: url("/Images/BackgroundImageIndex.jpg") no-repeat center center fixed;
+      background-size: cover;
+      color: white;
+      overflow-x: hidden;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: -250px;
+      width: 250px;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.9);
+      padding-top: 60px;
+      transition: left 0.25s ease;
+      z-index: 999;
+    }
+
+    .sidebar.show {
+      left: 0;
+    }
+
+    .sidebar a {
+      display: block;
+      padding: 15px 25px;
+      color: #ccc;
+      text-decoration: none;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .sidebar a:hover {
+      background-color: #00e6e6;
+      color: black;
+    }
+
+    .menu-toggle {
+      position: fixed;
+      top: 15px;
+      left: 15px;
+      z-index: 1000;
+      cursor: pointer;
+    }
+
+    .menu-toggle img {
+      width: 40px;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 120px 20px 60px;
+      background-color: rgba(0, 0, 0, 0.6);
+    }
+
+    .hero h1 {
+      font-size: 3rem;
+      font-weight: bold;
+      color: #00e6e6;
+    }
+
+    .hero p {
+      font-size: 1.2rem;
+      margin-top: 10px;
+      color: #ccc;
+    }
+
+    .btn-cta {
+      margin-top: 20px;
+      background-color: #28a745;
+      color: white;
+      font-weight: bold;
+      border-radius: 8px;
+      padding: 10px 25px;
+      transition: background-color 0.3s ease;
+    }
+
+    .btn-cta:hover {
+      background-color: #218838;
+    }
+
+    .features {
+      padding: 60px 20px;
+      background-color: rgba(0, 0, 0, 0.7);
+    }
+
+    /* Updated Feature Box to handle links inside */
+    .feature-link {
+      text-decoration: none;
+      color: inherit;
+      display: block;
+      height: 100%;
+    }
+
+    .feature-box {
+      background-color: #1c1c1c;
+      padding: 30px;
+      border-radius: 12px;
+      text-align: center;
+      transition: transform 0.3s ease;
+      box-shadow: 0 0 10px #00e6e6;
+      height: 100%;
+      position: relative;
+    }
+
+    .feature-box:hover {
+      transform: translateY(-5px);
+    }
+
+    .feature-box i {
+      font-size: 2rem;
+      margin-bottom: 15px;
+      color: #00e6e6;
+    }
+
+    /* Special Feature Styling */
+    .feature-box.special {
+      box-shadow: 0 0 15px #ffd700;
+      border: 1px solid #ffd700;
+    }
+    .feature-box.special i {
+      color: #ffd700;
+    }
+    .feature-box.special h5 {
+      color: #ffd700;
+    }
+
+    #account-section {
+      padding: 80px 20px;
+      background-color: rgba(0, 0, 0, 0.8);
+    }
+
+    .account-main-card {
+      background: linear-gradient(135deg, #1c1c1c 0%, #0b0b0b 100%);
+      border-radius: 20px;
+      box-shadow: 0 0 20px rgba(0, 230, 230, 0.5);
+      padding: 40px 30px;
+      color: white;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .account-main-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 0 25px rgba(0, 230, 230, 0.8);
+    }
+
+    .icon-circle {
+      background-color: rgba(0, 230, 230, 0.1);
+      border: 2px solid #00e6e6;
+      border-radius: 50%;
+      width: 80px;
+      height: 80px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 15px #00e6e6;
+    }
+
+    .icon-circle i {
+      font-size: 2.5rem;
+      color: #00e6e6;
+    }
+
+    .balance-display h1 {
+      color: #00e6e6;
+      font-size: 2.8rem;
+      font-weight: bold;
+    }
+
+    .balance-display p {
+      color: #ccc;
+      margin-bottom: 0;
+    }
+
+    .account-detail-card {
+      background-color: #1a1a1a;
+      border-radius: 12px;
+      text-align: center;
+      padding: 25px;
+      box-shadow: 0 0 10px rgba(40, 167, 69, 0.5);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      height: 100%;
+    }
+
+    .account-detail-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 0 20px rgba(40, 167, 69, 0.8);
+    }
+
+    .account-detail-card i {
+      font-size: 2rem;
+      color: #28a745;
+      margin-bottom: 10px;
+    }
+
+    .account-detail-card h6 {
+      color: #00e6e6;
+      font-weight: 600;
+    }
+
+    .account-detail-card p {
+      color: #ccc;
+      margin: 0;
+    }
+
+    .section-title {
+      color: #00e6e6;
+      text-align: center;
+      margin-bottom: 40px;
+      font-weight: bold;
+      font-size: 2rem;
+    }
+
+    .switch-account-btn {
+      margin-top: 10px;
+      font-size: 0.8rem;
+    }
+
+    footer {
+      background-color: #000;
+      text-align: center;
+      padding: 20px;
+      font-size: 0.9rem;
+      color: #aaa;
+    }
+    /* Submenu Styling */
+    /* Submenu container */
+    .submenu {
+  display: none;
+  padding-left: 0;      /* ✅ removes extra left space */
+  margin: 0;            /* ✅ removes vertical gap */
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+
+    /* Chrome / Edge scrollbar */
+    .submenu::-webkit-scrollbar {
+      width: 5px;
+    }
+    .submenu::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .submenu::-webkit-scrollbar-thumb {
+      background: #00e6e6;
+      border-radius: 10px;
+    }
+
+    /* Compact submenu items (reduced gap) */
+    .submenu-item {
+      display: block;
+      padding: 8px 25px;         /* ✅ reduced from 10–15px */
+      font-size: 14px;           /* ✅ slightly smaller */
+      line-height: 1.2;
+      color: #ccc;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .submenu-item:hover {
+      background-color: #00e6e6;
+      color: black;
+    }
+
+    /* Features main toggle row */
+   .submenu-toggle {
+  display: block;
+  padding: 15px 25px;
+  color: #ccc;
+  font-weight: 500;
+  cursor: pointer;
+  position: relative;   /* ✅ REQUIRED for right-aligned arrow */
+}
+
+.submenu-toggle:hover {
+  background-color: #00e6e6;
+  color: black;
+}
+
+
+    .submenu-arrow {
+  position: absolute;
+  right: 10px;              /* ✅ tight to right edge */
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+  transition: transform 0.25s ease;
+}
+
+/* rotate when open */
+.submenu-open .submenu-arrow {
+  transform: translateY(-50%) rotate(90deg);
+}
+/* LOGOUT special styling */
+.logout-link {
+  margin-top: 25px;                 /* ✅ separates from Features */
+  border-top: 1px solid #333;       /* ✅ visual divider */
+  color: #ff6b6b !important;        /* ✅ red warning color */
+  font-weight: 600;
+}
+
+.logout-link:hover {
+  background-color: #ff6b6b !important;
+  color: black !important;
+}
+#logoutBtn {
+  position: absolute;
+  bottom: 20px;
+  width: 100%;
+}

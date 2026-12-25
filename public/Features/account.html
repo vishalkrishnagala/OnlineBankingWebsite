@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Accounts - Paylum Bank</title>
+
+  <link href="/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/vendor/icons/bootstrap-icons.css" rel="stylesheet">
+
+  <link href="/css/account.css" rel="stylesheet">
+</head>
+
+<body>
+
+<!-- ===== HAMBURGER ===== -->
+<div class="menu-toggle">
+  <button id="menuBtn" class="btn btn-link p-0">
+    <img src="../Images/transparent-hd-white-menu-burger-icon-701751695037039ulxnzxwywi.png" alt="Menu">
+  </button>
+</div>
+
+<!-- ===== SIDEBAR ===== -->
+<div id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <i class="bi bi-list"></i>
+  </div>
+
+  <a href="../main.html" class="sidebar-link">
+    <i class="bi bi-house"></i> Home
+  </a>
+
+  <a href="../main.html#account-section" class="sidebar-link">
+    <i class="bi bi-person"></i> Account
+  </a>
+
+  <!-- ACTIVE PAGE HIGHLIGHT -->
+  <a class="sidebar-link active">
+    <i class="bi bi-wallet2"></i> Manage Accounts
+  </a>
+
+  <div class="sidebar-link submenu-toggle">
+    <i class="bi bi-gear"></i> Features
+    <i class="bi bi-chevron-down submenu-arrow"></i>
+  </div>
+
+  <div class="submenu">
+    <a href="internal-transfer.html" class="submenu-item d-block text-decoration-none">Internal Transfer</a>
+    <a href="external-transfer.html" class="submenu-item d-block text-decoration-none">External Transfer</a>
+    <a href="utility.html" class="submenu-item d-block text-decoration-none">Utility Payments</a>
+  </div>
+
+  <div class="logout-section">
+    <a id="logoutBtn" role="button" class="sidebar-link logout-link">
+      <i class="bi bi-box-arrow-right"></i> Logout
+    </a>
+  </div>
+</div>
+
+<!-- ===== MAIN CONTENT ===== -->
+<div class="container">
+  <div class="content-box">
+    <h3 class="text-info mb-4">
+      <i class="bi bi-wallet2"></i> Manage Connected Accounts
+    </h3>
+
+    <table class="table table-dark table-striped mt-3">
+      <thead>
+        <tr>
+          <th>Account Type</th>
+          <th>Account Number</th>
+          <th>Balance</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="accountsTable"></tbody>
+    </table>
+
+    <!-- ACTION BUTTONS -->
+    <div class="d-flex justify-content-center gap-3 mt-4">
+      <button id="createAccountBtn" class="btn btn-info">🆕 Create Account</button>
+      <button id="deleteAccountBtn" class="btn btn-danger">🗑 Delete</button>
+    </div>
+  </div>
+</div>
+
+<footer>© 2025 Paylum Bank</footer>
+
+
+<script type="module" src="/js/pages/account.js"></script>
+</body>
+</html>

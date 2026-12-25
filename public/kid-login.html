@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kiddy Login – Paylum Bank</title>
+
+<link href="/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+
+<link href="/css/kid-login.css" rel="stylesheet">
+</head>
+
+<body>
+
+<div class="login-box">
+  <h4 class="mb-3">👶 Kiddy Login</h4>
+
+  <!-- STEP 1 -->
+  <input id="childEmail" class="form-control mb-2" placeholder="Child Email" type="email" required>
+
+  <button id="getOtpBtn" class="btn btn-warning w-100 mb-3">Get OTP</button>
+
+  <!-- STEP 2 -->
+  <div id="otpBox" class="hidden">
+    <input id="otpInput" class="form-control mb-2" placeholder="Enter OTP">
+    <button id="loginBtn" class="btn btn-custom w-100">Login</button>
+  </div>
+
+  <button data-href="index.html" class="btn btn-outline-light w-100 mt-3">⬅ Back</button>
+
+  <div id="msg" class="mt-3 fw-bold"></div>
+</div>
+
+
+<script type="module" src="/js/pages/kid-login.js"></script>
+</body>
+</html>

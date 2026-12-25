@@ -1,0 +1,100 @@
+body {
+      margin: 0;
+      padding: 40px;
+      font-family: Arial, Helvetica, sans-serif;
+      color: white;
+      height: 100vh;
+      background: url("/Images/BackgroundImageIndex.jpg") no-repeat center center fixed;
+      background-size: cover;
+      position: relative;
+    }
+
+    .main-part {
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      height:calc(100vh - 80px);
+      text-align:center;
+    }
+
+    .signup-box {
+      background-color: rgba(0,0,0,0.75);
+      padding: 30px 20px;
+      border-radius: 15px;
+      width: 350px;
+      box-shadow: 0 0 30px deeppink, 0 0 30px cyan;
+      overflow-y: auto;
+      max-height: 75vh;
+    }
+
+    .error-msg { 
+      color:#ff6b6b; 
+      font-size:0.9rem; 
+      text-align:left; 
+      min-height:1.1rem; 
+    }
+
+    .password-wrapper {
+      position: relative;
+    }
+
+    .toggle-password {
+      position: absolute;
+      top: 50%;
+      right: 12px;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: #ccc;
+      font-size: 1.2rem;
+    }
+
+    .reload-btn { 
+      background:#ffc107; 
+      color:black; 
+      border:none; 
+      padding:4px 10px; 
+      border-radius:6px; 
+      cursor:pointer; 
+    }
+
+    .btn-custom { 
+      background:#00bfa5; 
+      color:white; 
+      border:none; 
+      padding:10px; 
+      border-radius:8px; 
+      font-weight:700; 
+      width:100%; 
+      cursor:pointer; 
+    }
+
+    .logo-link { 
+      position:absolute; 
+      top:10px; 
+      left:10px; 
+      z-index:10; 
+    }
+
+    .logo-link img { 
+      height:90px; 
+      cursor:pointer; 
+    }
+
+    .back-btn {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      font-weight: bold;
+      border: 2px solid cyan;
+      border-radius: 8px;
+      background: transparent;
+      color: white;
+      transition: 0.3s ease-in-out;
+      cursor: pointer;
+    }
+
+    .back-btn:hover {
+      background: cyan;
+      color: black;
+    }

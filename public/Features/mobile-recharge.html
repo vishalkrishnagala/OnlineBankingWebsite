@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Mobile & DTH Recharge – Paylum Bank</title>
+
+<link href="/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+<link href="/vendor/icons/bootstrap-icons.css" rel="stylesheet">
+
+<link href="/css/mobile-recharge.css" rel="stylesheet">
+</head>
+
+<body>
+
+<!-- MENU -->
+<div class="menu-toggle">
+  <button id="menuBtn" class="btn btn-link p-0">
+    <img src="../Images/transparent-hd-white-menu-burger-icon-701751695037039ulxnzxwywi.png" alt="Menu">
+  </button>
+</div>
+
+<div id="sidebar" class="sidebar">
+  <a href="../main.html"><i class="bi bi-house-door"></i> Home</a>
+  <a href="../main.html"><i class="bi bi-person-circle"></i> Account</a>
+  <a href="../main.html"><i class="bi bi-gear"></i> Features</a>
+  <a id="logoutBtn" role="button"><i class="bi bi-box-arrow-right"></i> Logout</a>
+</div>
+
+<!-- FORM -->
+<div class="container">
+  <div class="form-box">
+    <h2 class="text-info mb-4"><i class="bi bi-phone"></i> Mobile / DTH Recharge</h2>
+
+    <form id="rechForm">
+
+      <div class="mb-3">
+        <label class="form-label">Select Service</label>
+        <select id="service" class="form-select">
+          <option>Mobile</option>
+          <option>DTH</option>
+        </select>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Number / Subscriber ID</label>
+        <input type="text" id="number" class="form-control" required>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Amount (₹)</label>
+        <input type="number" step="0.01" id="rechAmt" class="form-control" min="1" required>
+      </div>
+
+      <button class="btn btn-success w-100" type="submit">
+        <i class="bi bi-phone-fill"></i> Recharge Now
+      </button>
+    </form>
+
+    <div id="rMsg" class="text-center mt-3 fw-bold"></div>
+  </div>
+</div>
+
+<footer>&copy; 2025 Paylum Bank</footer>
+
+
+<script type="module" src="/js/pages/mobile-recharge.js"></script>
+</body>
+</html>

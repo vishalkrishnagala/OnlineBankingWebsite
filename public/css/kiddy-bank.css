@@ -1,0 +1,6 @@
+body{background:url("/Images/BackgroundImageIndex.jpg") center/cover fixed;color:white;font-family:'Segoe UI',sans-serif;margin:0;}
+.sidebar{position:fixed;top:0;left:-250px;width:250px;height:100%;background:rgba(0,0,0,.9);padding-top:60px;transition:left .25s;z-index:999}
+.sidebar.show{left:0}.sidebar a{display:block;padding:15px 25px;color:#ccc;text-decoration:none}
+.sidebar a:hover{background:#00e6e6;color:#000}
+.menu-toggle{position:fixed;top:15px;left:15px;z-index:1000}.menu-toggle img{width:40px}
+.box{background:rgba(0,0,0,.85);padding:40px;border-radius:16px;box-shadow:0 0 20px gold;margin-top:120px}

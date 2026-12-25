@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kiddy Spend – Paylum Bank</title>
+
+<link href="/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+<link href="/vendor/icons/bootstrap-icons.css" rel="stylesheet">
+
+<link href="/css/kiddy-spend.css" rel="stylesheet">
+</head>
+
+<body>
+
+<!-- 🍔 HAMBURGER -->
+<div class="menu-toggle">
+  <button id="menuBtn" class="btn btn-link p-0">
+    <img src="../Images/transparent-hd-white-menu-burger-icon-701751695037039ulxnzxwywi.png" alt="Menu">
+  </button>
+</div>
+
+<!-- 📱 SIDEBAR -->
+<div id="sidebar" class="sidebar">
+  <a href="#">👶 My Wallet</a>
+  <a id="logoutBtn" role="button">🚪 Logout</a>
+</div>
+
+<div class="container">
+
+  <!-- ✅ WALLET HEADER -->
+  <div class="box text-center">
+    <h3 class="text-info">👶 Kiddy Wallet</h3>
+    <h1 id="balance">₹0</h1>
+    <p id="limitText">Monthly Limit: ₹0</p>
+  </div>
+
+  <!-- ✅ SPEND OPTIONS -->
+  <div class="row g-4 mt-3">
+
+    <!-- 📱 Recharge -->
+    <div class="col-md-4">
+      <div class="card-box">
+        <h5>📱 Mobile Recharge</h5>
+        <input id="rechAmt" class="form-control mb-2" type="number" step="0.01" placeholder="Amount">
+        <button class="btn btn-success w-100" data-spend="Recharge">Pay</button>
+      </div>
+    </div>
+
+    <!-- ⚡ Utility -->
+    <div class="col-md-4">
+      <div class="card-box">
+        <h5>⚡ Utility Payment</h5>
+        <input id="utilAmt" class="form-control mb-2" type="number" step="0.01" placeholder="Amount">
+        <button class="btn btn-warning w-100" data-spend="Utility">Pay</button>
+      </div>
+    </div>
+
+    <!-- 🎮 Games -->
+    <div class="col-md-4">
+      <div class="card-box">
+        <h5>🎮 Games</h5>
+        <input id="gameAmt" class="form-control mb-2" type="number" step="0.01" placeholder="Amount">
+        <button class="btn btn-info w-100" data-spend="Games">Spend</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ✅ TRANSACTIONS -->
+  <div class="box mt-4">
+    <h4 class="text-info">📜 Spending History</h4>
+    <div id="history"></div>
+  </div>
+
+</div>
+
+<footer>&copy; 2025 Paylum Bank</footer>
+
+
+<script type="module" src="/js/pages/kiddy-spend.js"></script>
+</body>
+</html>

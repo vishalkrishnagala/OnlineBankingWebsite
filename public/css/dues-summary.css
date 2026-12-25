@@ -1,0 +1,35 @@
+body{
+  background:url("/Images/BackgroundImageIndex.jpg") center/cover fixed;
+  font-family:'Segoe UI',sans-serif;
+  margin:0;
+  color:#fff;
+}
+.box{
+  background:rgba(0,0,0,.85);
+  padding:35px;
+  border-radius:15px;
+  box-shadow:0 0 15px #00e6e6;
+  margin-top:120px;
+}
+.card-box{
+  background:#111;
+  padding:20px;
+  border-radius:12px;
+  box-shadow:0 0 10px #00e6e6;
+  text-align:center;
+}
+.total-box{
+  border:2px solid gold;
+  box-shadow:0 0 20px gold;
+}
+footer{
+  background:#000;
+  text-align:center;
+  padding:20px;
+  color:#aaa;
+  margin-top:100px;
+}
+.sidebar{position:fixed;top:0;left:-250px;width:250px;height:100%;background:rgba(0,0,0,.9);padding-top:60px;transition:left .25s;z-index:999}
+.sidebar.show{left:0}.sidebar a{display:block;padding:15px 25px;color:#ccc;text-decoration:none;font-weight:500}
+.sidebar a:hover{background:#00e6e6;color:#000}
+.menu-toggle{position:fixed;top:15px;left:15px;z-index:1000}.menu-toggle img{width:40px}

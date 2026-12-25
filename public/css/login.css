@@ -1,0 +1,94 @@
+body {
+      background-color: black;
+      background-image: url("/Images/BackgroundImageIndex.jpg");
+      background-size: cover;
+      background-repeat: no-repeat;
+      background-position: center;
+      background-attachment: fixed;
+      font-family: Arial, Helvetica, sans-serif;
+      height: 100vh;
+      margin: 0;
+      padding: 40px;
+      color: white;
+    }
+
+    .main-part {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: calc(100vh - 80px);
+      text-align: center;
+    }
+
+    .login-box {
+      background-color: rgba(0, 0, 0, 0.7);
+      padding: 30px 20px;
+      border-radius: 15px;
+      width: 320px;
+      box-shadow: 0 0 30px limegreen, 0 0 30px deepskyblue;
+      animation: animate 2s linear infinite;
+    }
+
+    @keyframes animate {
+      0% { filter: hue-rotate(0deg); }
+      100% { filter: hue-rotate(360deg); }
+    }
+
+    .btn-custom {
+      background-color: #00bfa5;
+      color: white;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+    }
+
+    .btn-custom:hover {
+      background-color: #008e76;
+    }
+
+    .password-wrapper {
+      position: relative;
+    }
+
+    .toggle-password {
+      position: absolute;
+      top: 50%;
+      right: 12px;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: #ccc;
+    }
+
+    .logo-link img {
+      height: 90px;
+    }
+
+    .logo-link {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      cursor: pointer;
+    }
+
+    .error-msg {
+      font-size: 0.85rem;
+      color: #ff4d4d;
+      margin-bottom: 8px;
+    }
+
+    .reload-btn {
+      background-color: #ffc107;
+      color: black;
+      font-weight: bold;
+      border: none;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .new-user {
+      margin-top: 15px;
+      color: #00e6e6;
+      font-weight: bold;
+      cursor: pointer;
+    }

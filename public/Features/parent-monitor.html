@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parent Monitoring – Paylum Bank</title>
+
+<link href="/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+<link href="/vendor/icons/bootstrap-icons.css" rel="stylesheet">
+
+<link href="/css/parent-monitor.css" rel="stylesheet">
+</head>
+
+<body>
+
+<!-- 🍔 HAMBURGER -->
+<div class="menu-toggle">
+  <button id="menuBtn" class="btn btn-link p-0">
+    <img src="../Images/transparent-hd-white-menu-burger-icon-701751695037039ulxnzxwywi.png" alt="Menu">
+  </button>
+</div>
+
+<!-- 📱 SIDEBAR -->
+<div id="sidebar" class="sidebar">
+  <a href="../main.html">🏠 Dashboard</a>
+  <a id="logoutBtn" role="button">🚪 Logout</a>
+</div>
+
+<div class="container">
+
+  <div class="box text-center">
+    <h3 class="text-info">👨‍👩‍👧 Parent Monitoring</h3>
+    <p id="parentEmail"></p>
+  </div>
+
+  <!-- ✅ CHILD WALLETS -->
+  <div id="childrenRow" class="row g-4 mt-3"></div>
+
+</div>
+
+<footer>&copy; 2025 Paylum Bank</footer>
+
+
+<script type="module" src="/js/pages/parent-monitor.js"></script>
+</body>
+</html>
